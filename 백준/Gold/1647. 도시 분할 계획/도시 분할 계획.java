@@ -1,79 +1,74 @@
 import java.util.*;
-import java.lang.*;
 import java.io.*;
 
-// The main method must be in a class named "Main".
-/*
-
-최소 신장 트리
-유지비로 정렬 후  제일 큰거 제외하고 mst 생성 후 합치기
-*/
 class Main {
+    static class Node implements Comparable<Node> {
+        int to, cost;
 
-    static int [] p ;
-
-    static int  find( int x){
-        if(p[x] < 0 ) return x;
-        return p[x] = find(p[x]);
-    }
-
-
-    static boolean union(int u, int v){
-        u = find(u);
-        v = find(v);
-
-        if(u ==v) return false;
-        if(p[u] == p[v]) p[u]--;
-        if( p[u] > p[v]) {
-            int tmp = u;
-            u= v;
-            v =tmp;
+        Node(int to, int cost) {
+            this.to = to;
+            this.cost = cost;
         }
-        p[v] = u;
-        return true;
+
+        @Override
+        public int compareTo(Node o) {
+            return Integer.compare(this.cost, o.cost);
+        }
     }
-    
+
     public static void main(String[] args) throws Exception {
-        BufferedReader  br =  new BufferedReader(new InputStreamReader(System.in));
-        StringTokenizer st =  new StringTokenizer(br.readLine().trim());
-        int  n = Integer.parseInt(st.nextToken());
-        int  m = Integer.parseInt(st.nextToken());
-        int ans =0;
-        List<int []> edge = new ArrayList<>();
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine().trim());
+        int n = Integer.parseInt(st.nextToken());
+        int m = Integer.parseInt(st.nextToken());
 
-        p = new int[n+1];
-        Arrays.fill(p,-1);
+        if (n == 2) {
+            System.out.println(0);
+            return;
+        }
 
-        for(int i=0; i<m; i++){
-            st =  new StringTokenizer(br.readLine().trim());
+        List<Node>[] adj = new ArrayList[n + 1];
+        for (int i = 1; i <= n; i++) {
+            adj[i] = new ArrayList<>();
+        }
+
+        for (int i = 0; i < m; i++) {
+            st = new StringTokenizer(br.readLine().trim());
             int a = Integer.parseInt(st.nextToken());
             int b = Integer.parseInt(st.nextToken());
             int c = Integer.parseInt(st.nextToken());
-            edge.add(new int[]{a,b, c});
+            adj[a].add(new Node(b, c));
+            adj[b].add(new Node(a, c));
         }
 
-        edge.sort((a,b ) -> {
-            return Integer.compare(a[2] ,b[2]);
-            
-        });
+        boolean[] visited = new boolean[n + 1];
+        PriorityQueue<Node> pq = new PriorityQueue<>();
+        pq.offer(new Node(1, 0)); // 1번 정점에서 시작
 
-        //mst 형성
-        int cnt =0;
-        for(int [] e : edge){
-            int u = e[0];
-            int v = e[1];
-            int c= e[2];
+        int ans = 0;
+        int maxEdge = 0;
+        int cnt = 0;
 
-            if(!union(u,v))  continue;
-            ans +=c;
+        while (!pq.isEmpty()) {
+            Node cur = pq.poll();
+
+            if (visited[cur.to]) continue;
+            visited[cur.to] = true;
+
+            ans += cur.cost;
+            maxEdge = Math.max(maxEdge, cur.cost);
             cnt++;
-            if( cnt ==n-2) break;
+
+            if (cnt == n) break; // 모든 정점(n개) 연결 완료 시 종료
+
+            for (Node next : adj[cur.to]) {
+                if (!visited[next.to]) {
+                    pq.offer(next);
+                }
+            }
         }
-        if(n==2){
-        System.out.println(0);
-        return ;
-        }
-        System.out.println(ans);
-        
+
+        // 전체 MST 비용에서 가장 큰 간선 1개 비용 제거
+        System.out.println(ans - maxEdge);
     }
 }
