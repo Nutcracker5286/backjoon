@@ -58,7 +58,6 @@ class Main {
         });
 
         //mst 형성
-        int base =  0;
         int cnt =0;
         for(int [] e : edge){
             int u = e[0];
@@ -68,11 +67,13 @@ class Main {
             if(!union(u,v))  continue;
             ans +=c;
             cnt++;
-            base = c;
-            if( cnt ==n-1) break;
+            if( cnt ==n-2) break;
         }
-
-        System.out.println(ans - base);
+        if(n==2){
+        System.out.println(0);
+        return ;
+        }
+        System.out.println(ans);
         
     }
 }
